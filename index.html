@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Followers & Likes</title>
+  <style>
+    :root{
+      --pink:#ff4fd8;
+      --pink2:#ff7de8;
+      --blue:#3f7cff;
+      --violet:#7b3fff;
+      --bg:#ffffff;
+      --text:#1a1a1a;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow:hidden;
+    }
+
+    /* Abstract shapes background */
+    .bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .shape{
+      position:absolute;
+      opacity:.22;
+      filter: saturate(1.1);
+    }
+    .circle{
+      width: 120px; height: 120px;
+      border-radius: 999px;
+      border: 3px solid var(--pink);
+    }
+    .circle.filled{
+      background: radial-gradient(circle at 30% 30%, rgba(255,79,216,.35), rgba(123,63,255,.12));
+      border: 0;
+    }
+    .square{
+      width: 90px; height: 90px;
+      border: 3px solid var(--blue);
+      border-radius: 14px;
+      transform: rotate(10deg);
+    }
+    .line{
+      width: 180px; height: 3px;
+      background: linear-gradient(90deg, rgba(255,79,216,.9), rgba(63,124,255,.9), rgba(123,63,255,.9));
+      border-radius: 999px;
+      transform: rotate(-18deg);
+    }
+    .cross{
+      width: 80px; height: 80px;
+      position: relative;
+      transform: rotate(10deg);
+    }
+    .cross::before, .cross::after{
+      content:"";
+      position:absolute;
+      left:50%; top:50%;
+      width: 80px; height: 8px;
+      background: rgba(123,63,255,.85);
+      border-radius: 999px;
+      transform: translate(-50%,-50%);
+    }
+    .cross::after{
+      transform: translate(-50%,-50%) rotate(90deg);
+      background: rgba(255,79,216,.85);
+    }
+
+    /* Layout */
+    .wrap{
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding: 28px 18px;
+    }
+    .card{
+      width: min(520px, 92vw);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      text-align:center;
+      gap: 18px;
+    }
+    h1{
+      margin: 0;
+      font-size: clamp(22px, 4.4vw, 34px);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      font-weight: 800;
+    }
+
+    .btn-area{
+      position: relative;
+      width: 220px;
+      height: 220px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    /* Big pink round button */
+    .big-btn{
+      width: 200px;
+      height: 200px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      background: radial-gradient(circle at 30% 30%, var(--pink2), var(--pink));
+      box-shadow:
+        0 18px 40px rgba(255,79,216,.28),
+        0 10px 18px rgba(123,63,255,.12);
+      position: relative;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform .08s ease;
+      outline: none;
+    }
+    .big-btn:active{ transform: scale(.98); }
+    .big-btn span{
+      color: #fff;
+      font-weight: 800;
+      font-size: 22px;
+      letter-spacing: .02em;
+      text-shadow: 0 2px 8px rgba(0,0,0,.15);
+    }
+
+    /* Hearts container */
+    .hearts{
+      position:absolute;
+      inset: 0;
+      pointer-events:none;
+      overflow: visible;
+    }
+    .heart{
+      position:absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%,-50%);
+      font-size: 18px;
+      opacity: 0;
+      will-change: transform, opacity;
+      filter: drop-shadow(0 8px 10px rgba(255,79,216,.22));
+      animation: pop 900ms ease-out forwards;
+    }
+
+    @keyframes pop{
+      0%   { opacity: 0; transform: translate(-50%,-50%) scale(.2); }
+      10%  { opacity: 1; }
+      60%  { opacity: 1; }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.2); }
+    }
+
+    /* Counter area */
+    .label{
+      font-size: 14px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: rgba(26,26,26,.7);
+      font-weight: 700;
+    }
+    .counter{
+      font-size: clamp(34px, 8vw, 56px);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      background: linear-gradient(90deg, var(--pink), var(--blue), var(--violet));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      line-height: 1;
+      margin-top: -6px;
+    }
+
+    /* Small helper for mobile */
+    @media (max-height: 560px){
+      .btn-area{ width: 190px; height: 190px; }
+      .big-btn{ width: 170px; height: 170px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bg" aria-hidden="true">
+    <!-- circles -->
+    <div class="shape circle" style="left:6%; top:10%;"></div>
+    <div class="shape circle filled" style="left:72%; top:8%; width:150px; height:150px; background: radial-gradient(circle at 30% 30%, rgba(63,124,255,.25), rgba(255,79,216,.14));"></div>
+    <div class="shape circle" style="left:80%; top:68%; width:110px; height:110px; border-color: var(--violet);"></div>
+
+    <!-- squares -->
+    <div class="shape square" style="left:10%; top:70%; border-color: var(--blue); transform: rotate(-8deg);"></div>
+    <div class="shape square" style="left:56%; top:78%; width:70px; height:70px; border-color: var(--pink); transform: rotate(16deg);"></div>
+
+    <!-- lines -->
+    <div class="shape line" style="left:18%; top:35%; width:220px; transform: rotate(18deg);"></div>
+    <div class="shape line" style="left:62%; top:44%; width:180px; transform: rotate(-26deg); opacity:.18;"></div>
+    <div class="shape line" style="left:8%; top:52%; width:160px; transform: rotate(-6deg); opacity:.16;"></div>
+
+    <!-- crosses -->
+    <div class="shape cross" style="left:78%; top:28%;"></div>
+    <div class="shape cross" style="left:22%; top:22%; width:60px; height:60px; opacity:.18; transform: rotate(-12deg);"></div>
+  </div>
+
+  <main class="wrap">
+    <section class="card">
+      <h1>Get followers and likes the same day!</h1>
+
+      <div class="btn-area">
+        <button class="big-btn" id="mainBtn" type="button" aria-label="Get followers">
+          <span>Tap</span>
+        </button>
+        <div class="hearts" id="heartsLayer"></div>
+      </div>
+
+      <div>
+        <div class="label">Followers counter</div>
+        <div class="counter" id="counter">0</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const btn = document.getElementById('mainBtn');
+    const counterEl = document.getElementById('counter');
+    const heartsLayer = document.getElementById('heartsLayer');
+
+    let clicks = 0;
+
+    function spawnHearts() {
+      // 6–10 hearts per click
+      const count = 6 + Math.floor(Math.random() * 5);
+
+      for (let i = 0; i < count; i++) {
+        const h = document.createElement('div');
+        h.className = 'heart';
+
+        // heart style variants
+        const heartChar = (Math.random() < 0.15) ? '💜' : (Math.random() < 0.5 ? '💗' : '💙');
+        h.textContent = heartChar;
+
+        // random directions (upwards bias)
+        const dx = (Math.random() * 220 - 110).toFixed(0) + 'px';
+        const dy = (-(Math.random() * 220 + 60)).toFixed(0) + 'px';
+
+        h.style.setProperty('--dx', dx);
+        h.style.setProperty('--dy', dy);
+
+        // random size and delay
+        const size = 14 + Math.random() * 18;
+        h.style.fontSize = size.toFixed(0) + 'px';
+        h.style.animationDelay = (Math.random() * 80).toFixed(0) + 'ms';
+
+        heartsLayer.appendChild(h);
+
+        // cleanup
+        h.addEventListener('animationend', () => h.remove());
+      }
+    }
+
+    function bumpCounter() {
+      clicks += 1;
+      counterEl.textContent = String(clicks * 10);
+    }
+
+    // click infinite times
+    btn.addEventListener('click', () => {
+      spawnHearts();
+      bumpCounter();
+    });
+
+    // also support touch without double-tap zoom issues
+    btn.addEventListener('touchstart', (e) => {
+      // allow click to still fire; just prevent accidental scroll
+      e.preventDefault();
+      btn.click();
+    }, { passive: false });
+  </script>
+</body>
+</html>
